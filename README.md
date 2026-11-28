@@ -8,6 +8,7 @@ The official launcher for [Prometheus](https://www.prmths.lol). Download it at h
 - **Play:** when you press Play, it downloads the right player for the game's year (2021 for now), checks the download's SHA-256 fingerprint against the website's manifest, and starts the game.
 - **Updates itself:** after a game starts, it compares itself with the website's copy and swaps in the new version for the next start.
 - **Studio:** the download page's Studio button installs that year's Studio the same way, adds a Start menu entry, and keeps it up to date.
+- **Copy and paste from Roblox Studio:** while Prometheus Studio is open, a model you copy in a current Roblox Studio is converted so it pastes in the 2021 Studio. The copied model (only that, and never copies made in Prometheus Studio itself) is sent to the website, which converts it and sends it back; nothing is stored.
 - **Discord:** while a game is open, it shows "Playing Prometheus" in Discord with the game's name and picture. Nothing is sent if Discord isn't running.
 
 The website address is built in, so a Play link can't point the launcher at another server.
