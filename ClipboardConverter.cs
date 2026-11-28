@@ -23,7 +23,7 @@ namespace Prometheus.Launcher
 
         private readonly string studioExe;
         private readonly HttpClient http = Installer.NewClient(Installer.BaseUrl);
-        private bool busy;
+        private bool busy, changedWhileBusy;
 
         /// <summary>Converts copies until Studio closes. Runs a message loop on the calling thread.</summary>
         public static void RunUntilExit(Process studio, string studioExe)
@@ -48,7 +48,11 @@ namespace Prometheus.Launcher
 
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == WM_CLIPBOARDUPDATE && !busy) Convert();
+            if (m.Msg == WM_CLIPBOARDUPDATE)
+            {
+                if (busy) changedWhileBusy = true; // handled when the current conversion is done
+                else Convert();
+            }
             base.WndProc(ref m);
         }
 
@@ -58,8 +62,9 @@ namespace Prometheus.Launcher
             try
             {
                 if (CopiedByUsOrPrometheusStudio()) return;
-                var sequence = GetClipboardSequenceNumber();
                 if (!TryRead(out var model, out var text) || model == null) return;
+                // Read first: Roblox Studio only fills in its data when it is read, which itself counts as a clipboard change.
+                var sequence = GetClipboardSequenceNumber();
 
                 byte[] converted;
                 using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20)))
@@ -69,12 +74,17 @@ namespace Prometheus.Launcher
                     converted = await reply.Content.ReadAsByteArrayAsync();
                 }
                 // Nothing to change (or the user copied something else meanwhile): leave the clipboard alone.
-                if (converted.Length == 0 || Same(converted, model) || GetClipboardSequenceNumber() != sequence) return;
+                if (converted.Length == 0 || Same(converted, model)) return;
+                if (GetClipboardSequenceNumber() != sequence) { DiscordPresence.Log("clipboard: changed while converting, skipped"); return; }
                 Write(converted, text);
                 DiscordPresence.Log("clipboard: converted a copied model (" + model.Length + " -> " + converted.Length + " bytes)");
             }
             catch (Exception e) { DiscordPresence.Log("clipboard: " + e.Message); }
-            finally { busy = false; }
+            finally
+            {
+                busy = false;
+                if (changedWhileBusy) { changedWhileBusy = false; Convert(); }
+            }
         }
 
         private bool CopiedByUsOrPrometheusStudio()
