@@ -80,6 +80,8 @@ namespace Prometheus.Launcher
             });
             Application.Run(opening);
             Installer.UpdateSelf();
+            // Stay in the background while Studio is open so models copied in a current Roblox Studio can be pasted.
+            if (opening.Game is Process studio && !studio.HasExited) ClipboardConverter.RunUntilExit(studio, studio.StartInfo.FileName);
             return 0;
         }
 

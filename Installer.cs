@@ -102,7 +102,7 @@ namespace Prometheus.Launcher
             public long size { get; set; }
         }
 
-        private static HttpClient NewClient(string baseUrl)
+        internal static HttpClient NewClient(string baseUrl)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var handler = new HttpClientHandler();
