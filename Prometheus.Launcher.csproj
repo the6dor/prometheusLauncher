@@ -10,7 +10,7 @@
     <RootNamespace>Prometheus.Launcher</RootNamespace>
     <ApplicationIcon>Assets\prometheus.ico</ApplicationIcon>
     <Product>Prometheus Launcher</Product>
-    <Version>0.2.2</Version>
+    <Version>0.2.3</Version>
   </PropertyGroup>
 
   <ItemGroup>

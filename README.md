@@ -5,7 +5,7 @@ The official launcher for [Prometheus](https://www.prmths.lol). Download it at h
 ## What it does
 
 - **Install:** run it once. It installs itself for your Windows user (no administrator rights) and registers the `prometheus-player://` link that the website's **Play** button opens.
-- **Play:** when you press Play, it downloads the right player for the game's year (2021 for now), checks the download's SHA-256 fingerprint against the website's manifest, and starts the game.
+- **Play:** when you press Play, it downloads the right player for the game's year (2021 for now), checks the download's SHA-256 fingerprint against the website's manifest, and starts the game. The game keeps its downloaded files in its own folder, `%LOCALAPPDATA%\Prometheus\Cache`, not in the temp folder it would share with Roblox.
 - **Updates itself:** after a game starts, it compares itself with the website's copy and swaps in the new version for the next start.
 - **Studio:** the download page's Studio button installs that year's Studio the same way, adds a Start menu entry, and keeps it up to date.
 - **Copy and paste from Roblox Studio:** while Prometheus Studio is open, a model you copy in a current Roblox Studio is converted so it pastes in the 2021 Studio. The copied model (only that, and never copies made in Prometheus Studio itself) is sent to the website, which converts it and sends it back; nothing is stored.

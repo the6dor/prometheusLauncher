@@ -112,12 +112,19 @@ namespace Prometheus.Launcher
                 // The server address is built into the launcher (Installer.BaseUrl), never taken from the link,
                 // so a link can't point the client at someone else's server.
                 var baseUrl = Installer.BaseUrl;
-                return Process.Start(new ProcessStartInfo(exe)
+                var start = new ProcessStartInfo(exe)
                 {
                     Arguments = $"-a \"{baseUrl}/login/negotiate.ashx\" -j \"{baseUrl}/game/PlaceLauncher.ashx?ticket={Uri.EscapeDataString(ticket)}\" -t \"{ticket}\"",
                     WorkingDirectory = System.IO.Path.GetDirectoryName(exe),
                     UseShellExecute = false,
-                });
+                };
+                // The game keeps every downloaded asset in %TEMP%\Roblox\http forever (shared with real Roblox).
+                // Its own folder drops old full-size images; bump "v1" when the server changes what it sends.
+                var temp = System.IO.Path.Combine(Installer.InstallDir, "Cache", "v1");
+                System.IO.Directory.CreateDirectory(temp);
+                start.EnvironmentVariables["TEMP"] = temp;
+                start.EnvironmentVariables["TMP"] = temp;
+                return Process.Start(start);
             });
             Application.Run(connecting);
             Installer.UpdateSelf(); // after the game started, so updating never delays playing
