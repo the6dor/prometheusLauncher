@@ -119,9 +119,12 @@ namespace Prometheus.Launcher
                     UseShellExecute = false,
                 };
                 // The game keeps every downloaded asset in %TEMP%\Roblox\http forever (shared with real Roblox).
-                // Its own folder drops old full-size images; bump "v1" when the server changes what it sends.
-                var temp = System.IO.Path.Combine(Installer.InstallDir, "Cache", "v1");
+                // Its own folder drops old full-size images; bump "v2" when the server changes what it sends.
+                var temp = System.IO.Path.Combine(Installer.InstallDir, "Cache", "v2");
                 System.IO.Directory.CreateDirectory(temp);
+                foreach (var oldCache in System.IO.Directory.GetDirectories(System.IO.Path.GetDirectoryName(temp)))
+                    if (oldCache != temp)
+                        try { System.IO.Directory.Delete(oldCache, true); } catch (Exception) { /* in use by a running game; next time */ }
                 start.EnvironmentVariables["TEMP"] = temp;
                 start.EnvironmentVariables["TMP"] = temp;
                 return Process.Start(start);
