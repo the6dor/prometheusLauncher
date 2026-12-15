@@ -28,3 +28,5 @@ dotnet build -c Release
 The result is `bin/Release/net48/PrometheusLauncher.exe`.
 
 `package-client.ps1` is the script that packages a player folder into the zip, manifest and per-file fingerprint list that the launcher downloads.
+
+`player-list-icons/make-icons.py` (Python with Pillow and fontTools) makes the player's six changed People-list files, the staff icons and the verified badge, from RFD's originals before packaging; [`transparency`](transparency/README.md) lists them.
