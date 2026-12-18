@@ -60,6 +60,12 @@ namespace Prometheus.Launcher
 
             if (args.Length >= 1 && args[0].StartsWith(Installer.Scheme + ":", StringComparison.OrdinalIgnoreCase))
                 return Play(args[0]);
+            // Opened from the Start menu entry (the installed copy): just go to the website.
+            if (args.Length == 0 && string.Equals(Application.ExecutablePath, System.IO.Path.Combine(Installer.InstallDir, "PrometheusLauncher.exe"), StringComparison.OrdinalIgnoreCase))
+            {
+                Process.Start(Installer.BaseUrl);
+                return 0;
+            }
             return Install();
         }
 

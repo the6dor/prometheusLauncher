@@ -76,6 +76,8 @@ namespace Prometheus.Launcher
                 key.SetValue("NoModify", 1);
                 key.SetValue("NoRepair", 1);
             }
+            // Start menu entry so searching "Prometheus" finds it (right-click > Uninstall).
+            try { Shortcut("Prometheus", "", InstalledExe + ",0"); } catch (Exception e) { DiscordPresence.Log("start menu entry skipped: " + e.Message); }
         }
 
         private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Prometheus";
@@ -97,7 +99,8 @@ namespace Prometheus.Launcher
 
             Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + Scheme, false);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
-            foreach (var link in Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Prometheus Studio *.lnk"))
+            var programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+            foreach (var link in Directory.GetFiles(programs, "Prometheus Studio *.lnk").Append(Path.Combine(programs, "Prometheus.lnk")))
                 File.Delete(link);
             var low = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "Prometheus");
             if (Directory.Exists(low)) Directory.Delete(low, true);
@@ -257,19 +260,22 @@ namespace Prometheus.Launcher
         }
 
         /// <summary>Start menu entry that opens Studio through the launcher, so it stays up to date.</summary>
-        public static void StudioShortcut(string year, string studioExe)
+        public static void StudioShortcut(string year, string studioExe) =>
+            Shortcut($"Prometheus Studio {year}", $"\"{Scheme}://studio?year={year}\"", studioExe + ",0");
+
+        private static void Shortcut(string name, string arguments, string icon)
         {
             var programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
             var shellType = Type.GetTypeFromProgID("WScript.Shell");
             var shell = Activator.CreateInstance(shellType);
             var flags = System.Reflection.BindingFlags.InvokeMethod;
-            var link = shellType.InvokeMember("CreateShortcut", flags, null, shell, new object[] { Path.Combine(programs, $"Prometheus Studio {year}.lnk") });
+            var link = shellType.InvokeMember("CreateShortcut", flags, null, shell, new object[] { Path.Combine(programs, name + ".lnk") });
             var set = System.Reflection.BindingFlags.SetProperty;
             var t = link.GetType();
             t.InvokeMember("TargetPath", set, null, link, new object[] { InstalledExe });
-            t.InvokeMember("Arguments", set, null, link, new object[] { $"\"{Scheme}://studio?year={year}\"" });
-            t.InvokeMember("IconLocation", set, null, link, new object[] { studioExe + ",0" });
-            t.InvokeMember("Description", set, null, link, new object[] { $"Prometheus Studio {year}" });
+            t.InvokeMember("Arguments", set, null, link, new object[] { arguments });
+            t.InvokeMember("IconLocation", set, null, link, new object[] { icon });
+            t.InvokeMember("Description", set, null, link, new object[] { name });
             t.InvokeMember("Save", flags, null, link, null);
         }
 
