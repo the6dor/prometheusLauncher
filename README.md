@@ -11,6 +11,8 @@ The official launcher for [Prometheus](https://www.prmths.lol). Download it at h
 - **Copy and paste from Roblox Studio:** while Prometheus Studio is open, a model you copy in a current Roblox Studio is converted so it pastes in the 2021 Studio. The copied model (only that, and never copies made in Prometheus Studio itself) is sent to the website, which converts it and sends it back; nothing is stored.
 - **Discord:** while a game is open, it shows "Playing Prometheus" in Discord with the game's name and picture. Nothing is sent if Discord isn't running.
 
+- **Uninstall:** Prometheus shows up in Windows **Settings > Apps > Installed apps**. Its Uninstall button (or `PrometheusLauncher.exe --uninstall`) closes any open Prometheus game and removes everything the launcher added: `%LOCALAPPDATA%\Prometheus`, `AppData\LocalLow\Prometheus`, the Studio Start menu entries and the `prometheus-player://` link.
+
 The website address is built in, so a Play link can't point the launcher at another server.
 
 ## See exactly what you're installing

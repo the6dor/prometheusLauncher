@@ -63,6 +63,53 @@ namespace Prometheus.Launcher
                 using (var icon = key.CreateSubKey("DefaultIcon")) icon.SetValue("", "\"" + InstalledExe + "\",0");
                 using (var cmd = key.CreateSubKey(@"shell\open\command")) cmd.SetValue("", "\"" + InstalledExe + "\" \"%1\"");
             }
+
+            // Listed in Settings > Apps > Installed apps, whose Uninstall button runs "--uninstall".
+            using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
+            {
+                key.SetValue("DisplayName", "Prometheus");
+                key.SetValue("Publisher", "Prometheus");
+                key.SetValue("DisplayIcon", InstalledExe + ",0");
+                key.SetValue("URLInfoAbout", DefaultBaseUrl);
+                key.SetValue("InstallLocation", InstallDir);
+                key.SetValue("UninstallString", "\"" + InstalledExe + "\" --uninstall");
+                key.SetValue("NoModify", 1);
+                key.SetValue("NoRepair", 1);
+            }
+        }
+
+        private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Prometheus";
+
+        /// <summary>
+        /// Remove everything the launcher ever put on this PC: the install folder (launcher, players, Studio, cache, logs),
+        /// LocalLow logs, Studio Start menu entries and both registry keys. Running games from the install folder are closed.
+        /// </summary>
+        public static void Uninstall()
+        {
+            var self = System.Diagnostics.Process.GetCurrentProcess().Id;
+            var root = Path.GetFullPath(InstallDir).TrimEnd('\\') + "\\";
+            foreach (var p in System.Diagnostics.Process.GetProcesses())
+                try
+                {
+                    if (p.Id != self && p.MainModule.FileName.StartsWith(root, StringComparison.OrdinalIgnoreCase)) { p.Kill(); p.WaitForExit(5000); }
+                }
+                catch (Exception) { /* not ours, or no access */ }
+
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + Scheme, false);
+            Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
+            foreach (var link in Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Prometheus Studio *.lnk"))
+                File.Delete(link);
+            var low = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "Prometheus");
+            if (Directory.Exists(low)) Directory.Delete(low, true);
+
+            // This launcher usually runs from the install folder and can't delete itself, so a hidden cmd deletes it after we exit.
+            if (Directory.Exists(InstallDir))
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c ping -n 3 127.0.0.1 >nul & rmdir /s /q \"{InstallDir}\"")
+                {
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    WorkingDirectory = Path.GetTempPath(),
+                });
         }
 
         /// <summary>

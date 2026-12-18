@@ -44,6 +44,20 @@ namespace Prometheus.Launcher
                 return 0;
             }
 
+            if (args.Length == 1 && args[0] == "--uninstall")
+            {
+                if (MessageBox.Show("Remove Prometheus from this PC?\n\nThis deletes the launcher, the players, Studio, the cache and the logs, and closes any open Prometheus game. Your website account is not affected.",
+                        "Uninstall Prometheus", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
+                try { Installer.Uninstall(); }
+                catch (Exception e)
+                {
+                    MessageBox.Show("Some files couldn't be removed: " + e.Message + "\n\nClose Prometheus and try again.", "Prometheus", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return 1;
+                }
+                MessageBox.Show("Prometheus was removed from this PC.", "Prometheus", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return 0;
+            }
+
             if (args.Length >= 1 && args[0].StartsWith(Installer.Scheme + ":", StringComparison.OrdinalIgnoreCase))
                 return Play(args[0]);
             return Install();
